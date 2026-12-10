@@ -1,21 +1,68 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum Category {
+  CPU
+  MOTHERBOARD
+  GPU
+  RAM
+  STORAGE
+  PSU
+  COOLER
+  CASE
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Component {
+  id           Int             @id @default(autoincrement())
+  category     Category
+  name         String
+  brand        String
+  imageUrl     String?
+  tdp          Int             @default(0)
+  perfScore    Int             @default(0)
+  socket       String?
+  chipset      String?
+  ramType      String?
+  ramSlots     Int?
+  ramCapacity  Int?
+  ramSpeed     Int?
+  pcieVersion  String?
+  pcieLanes    Int?
+  m2Slots      Int?
+  storageType  String?
+  formFactor   String?
+  gpuLength    Int?
+  maxGpuLen    Int?
+  coolerHeight Int?
+  maxCoolerH   Int?
+  wattage      Int?
+  efficiency   String?
+  powerPins    String?
+  offers       RetailerOffer[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @onCreate(now()) @onUpdate(now())
+
+  @@index([category, socket])
+  @@index([category, ramType])
+}
+
+model RetailerOffer {
+  id           Int       @id @default(autoincrement())
+  componentId  Int
+  component    Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  retailerName String
+  priceKZT     Float
+  inStock      Boolean   @default(true)
+  shopUrl      String
+  updatedAt    DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@unique([componentId, retailerName])
+}
+
+model SavedBuild {
+  id           String   @id @onCreate(uuid())
+  name         String   @default("My Custom PC")
+  componentIds Int[]
+  totalPrice   Float
+  isCompatible Boolean  @default(true)
+  createdAt    DateTime @default(now())
 }
