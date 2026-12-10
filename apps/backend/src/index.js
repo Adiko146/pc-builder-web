@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const apiRoutes = require('./routes/api.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -8,16 +9,12 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Проверка работы сервера
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Бэкенд работает!' });
+app.get('/health', (req, res) => {
+  res.json({ status: 'OK', service: 'PCBuilder.KZ Backend API', timestamp: new Date().toISOString() });
 });
 
-app.get('/', (req, res) => {
-  res.send('API для PC Builder успешно запущен!');
-});
+app.use('/api', apiRoutes);
 
 app.listen(PORT, () => {
-  console.log(`Сервер запущен: http://localhost:${PORT}`);
+  console.log(`🚀 PCBuilder.KZ Backend запущен на http://localhost:${PORT}`);
 });
-
