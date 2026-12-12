@@ -125,3 +125,27 @@ router.get('/builds/:id', async (req, res) => {
 });
 
 module.exports = router;
+
+// 6. Получить список всех сохранённых сборок для раздела "Мои сборки"
+router.get('/builds', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM "SavedBuild" ORDER BY "createdAt" DESC'
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка загрузки списка сборок' });
+  }
+});
+
+// 7. Удалить сохранённую сборку
+router.delete('/builds/:id', async (req, res) => {
+  try {
+    await pool.query('DELETE FROM "SavedBuild" WHERE id = $1', [req.params.id]);
+    res.json({ deleted: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Ошибка удаления сборки' });
+  }
+});

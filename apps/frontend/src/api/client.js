@@ -19,8 +19,14 @@ export const evaluateBuild = (componentIds) =>
 export const optimizeBudget = (budgetKZT, purpose) =>
   apiClient.post('/optimize', { budgetKZT, purpose }).then((res) => res.data);
 
+export const fetchSavedBuilds = () =>
+  apiClient.get('/builds').then((res) => res.data);
+
 export const saveBuild = (name, componentIds) =>
   apiClient.post('/builds', { name, componentIds }).then((res) => res.data);
 
 export const loadSavedBuild = (id) =>
   apiClient.get(`/builds/${id}`).then((res) => res.data);
+
+export const deleteSavedBuild = (id) =>
+  apiClient.delete(`/builds/${id}`).then((res) => res.data);
